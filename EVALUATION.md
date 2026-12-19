@@ -18,6 +18,8 @@
 
 ## Reproduction
 
+The [standalone simulation and training examples](IMPLEMENTATION.md) exercise extracted algorithms on new inputs. Only the archived records below are used for the benchmark tables.
+
 ~~~bash
 python scripts/evaluate.py
 python -m unittest discover -s scripts

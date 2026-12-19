@@ -34,6 +34,17 @@ Static evaluation uses 40 scenes × 3 seeds per load. Shift rows exclude station
 3. **Control placement.** Preview candidate actions in a physics copy and intervene on overload, stalled motion or approach to the rim. Across 70 paired 2 kg trials, the gate rejected zero actions while active placement accounted for 24.3% of steps. Success increased from 56 to 70. All 500 final runs used active placement. Individual module effects still require ablations.
 4. **Scale to 10 kg.** Mix post-lift corrections with recent successful trajectories and base demonstrations. Penalize joint-limit violations. Shorten the load moment arm and brake lateral motion before descent. First-seed success progressed from 20 to 28, 36 and finally 37 out of 40. Across seeds, 34 scenes passed all three times.
 
+## Run the core components
+
+[Expert tuning](transfer/finetune.py) · [DAgger](transfer/dagger.py) · [Visual IK](transfer/route1.py) · [Physics preview](transfer/harness.py) · [Recovery supervisor](transfer/supervisor.py)
+
+~~~bash
+python -m pip install -r requirements-sim.txt
+python -m transfer.demo
+~~~
+
+The standalone MuJoCo fixture starts with a constrained grasp. A straight transfer hits a rim. A physics preview triggers lift, centering and descent. Two correction rounds replay seen training conditions. This fixture is separate from the benchmark. See [implementation notes](IMPLEMENTATION.md) for the CPU training exercise and the OpenPI model interface.
+
 ## Reproduce the analysis
 
 ~~~bash
@@ -41,6 +52,6 @@ python scripts/evaluate.py
 python -m unittest discover -s scripts
 ~~~
 
-Python 3.9+ standard library. See [scope and data](EVALUATION.md) for chart dependencies and limitations. This release covers scoring and action processing. Training assets and weights are excluded.
+The two scoring commands use Python 3.9+ standard library only. See [scope and data](EVALUATION.md) for chart dependencies and limitations. Training assets and weights are excluded.
 
 **Next steps.** Investigate left-rim clearance on low shelves, which account for 11 of the 12 heavy-load failures. Separate gate and placement effects on fresh scenes. Replace simulator state with sensor estimates and measure end-to-end latency against a 40 ms budget before hardware trials.

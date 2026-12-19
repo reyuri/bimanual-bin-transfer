@@ -1,6 +1,6 @@
 # 双臂料箱搬运 · Bimanual Bin Transfer
 
-[English](README.en.md) · [三视角视频](#对照视频) · [评测协议](EVALUATION.md) · [500 局记录](data/rollouts.csv)
+[English](README.en.md) · [三视角视频](#对照视频) · [核心实现与运行指南](IMPLEMENTATION.md) · [评测协议](EVALUATION.md) · [500 局记录](data/rollouts.csv)
 
 在 MuJoCo 中，双臂从货架夹起料箱，越过框沿，放稳后松爪撤臂。结合 **π0.5、视觉定位、双臂 IK 与 FastHarness**，5 kg 静态严格成功率从 **31.7% → 75.0% → 100%**，10 kg 达到 **90.0%**。
 
@@ -61,6 +61,24 @@ R1 用角点定位、PnP 与箱沿跟踪估计箱体位姿，双臂 IK 完成对
 
 同一首种子下，R1 **20/40** → 基础接管 **28/40** → 腰矩与越框优化 **36/40** → 横向制动 **37/40**。三种子共 **108/120**，其中 **34/40** 个场景三次全部成功。
 
+## 核心实现
+
+| 模块 | 关键代码 |
+|---|---|
+| [π0.5 微调](transfer/finetune.py) | 冻结视觉语言主干，按关节与时间加权的流匹配损失，执行窗边界惩罚，EMA |
+| [DAgger](transfer/dagger.py) | 训练场景隔离、失败回退、候选求解和物理复验、纠错窗口混采 |
+| [Route 1](transfer/route1.py) | 平面角点位姿估计、箱沿跟踪、双臂阻尼最小二乘 IK、控制权交接 |
+| FastHarness | [动作预演与放置](transfer/harness.py)、[腰矩监测与有界重抓](transfer/supervisor.py) |
+
+在独立 Python 环境运行 [MuJoCo 小场景](transfer/scene.py)，观察直线转运撞框、预演接管和两轮纠错。小场景从已抓持状态开始，与上方原项目基准分开。
+
+~~~bash
+python -m pip install -r requirements-sim.txt
+python -m transfer.demo
+~~~
+
+[运行 CPU 训练、接入 OpenPI、查看适配范围 →](IMPLEMENTATION.md)
+
 ## 复算与下一步
 
 ~~~bash
@@ -68,7 +86,7 @@ python scripts/evaluate.py
 python -m unittest discover -s scripts
 ~~~
 
-Python 3.9+，以上命令仅需标准库。仓库提供逐局评分、[动作处理示例](scripts/action_chunk.py)和[图表生成](scripts/plot.py)。原始训练集、模型权重和机器人资产未随仓库发布。[复现范围与数据说明](EVALUATION.md)
+以上两条复算命令仅需 Python 3.9+ 标准库。另见[动作处理示例](scripts/action_chunk.py)和[图表生成](scripts/plot.py)。原始训练集、模型权重和机器人资产未随仓库发布。[复现范围与数据说明](EVALUATION.md)
 
 - **低桌净空**　10 kg 的 12 次失败全部涉及左框，其中 11 次来自 400 mm 档。下一轮对照横向速度、箱底净空与腰矩。
 - **独立验证**　在新场景上分别关闭预审、主动放置和保持，记录救回与回归。

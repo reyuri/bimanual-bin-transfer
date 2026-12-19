@@ -5,4 +5,12 @@ __pycache__/
 *.pt
 *.safetensors
 *.npz
+*.pth
+*.ckpt
+*.onnx
+*.pem
+*.key
+checkpoints/
+private/
+runs/
 .DS_Store
