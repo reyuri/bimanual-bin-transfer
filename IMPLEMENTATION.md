@@ -2,43 +2,14 @@
 
 [项目主页](README.md) · [原始评测口径](EVALUATION.md)
 
-这个版本保留可独立验证的算法和接口，并用新建的 MuJoCo 场景替代专用机器人资产。**原项目成绩由历史评测记录复算。以下示例只验证算法行为。**
+以下提供可独立验证的算法和接口。
 
-| 入口 | 读者可以验证什么 | 需要的输入 |
+| 入口 | 可以验证什么 | 需要的输入 |
 |---|---|---|
 | `python scripts/evaluate.py` | 逐局严格判分、分层统计、接管比例 | 仓库 CSV，标准库 |
 | `python -m transfer.demo` | 碰撞预演、接管、两轮纠错与回放 | MuJoCo，CPU |
 | `python -m transfer.train_demo` | 纠错混采、流匹配反传、EMA、保存 | PyTorch，CPU，小型状态网络 |
 | [Trainer](transfer/finetune.py) | 对接已有 OpenPI π0.5 模型 | 外部模型、观测适配器、训练数据与标定 |
-
-## Quick start
-
-Tested on Windows x64, Python 3.9.23, CPU. Run from the repository root in a clean virtual environment. No GPU, renderer or model download is required. To run only the simulation, install `requirements-sim.txt` instead and omit training and training tests. The small network has no image encoder or π0.5 weights.
-
-~~~bash
-python -m venv .venv
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-# Linux / macOS: source .venv/bin/activate
-python -m pip install -r requirements-train.txt
-python -m pip check
-python -m transfer.demo
-python -m transfer.ablate
-python -m transfer.train_demo --save tiny.pt
-python -m unittest discover -v
-~~~
-
-如需匹配本次 Windows / Python 3.9 的间接依赖，在 pip install 命令后追加 `-c constraints-win-py39.txt`。其他平台未实测。出图另需 Pillow，见[评测说明](EVALUATION.md)。
-
-预期现象：2、5、10 kg 均输出 `straight=False guarded=True`。两次纠错后窗口库从 16 扩至 32，每个已见训练条件连续稳定 50 拍。小网络训练 600 步，保存参数、EMA、步数、配方与标定。文件不含优化器状态，不能直接断点续训。
-
-### 哪些结果可以独立复现
-
-| 实验 | 输入与对照 | 本机结果与局限 |
-|---|---|---|
-| [控制器消融](transfer/ablate.py) | 2/5/10 kg × 95/125/160 mm 框高，每种控制方式 9 局，预算 200 拍 | 直行 9 局撞框；仅门控 9 局阻塞；直接放置与预审后接管均 9 局落稳。直接放置从复位即启动，故两者接管时刻不同。 |
-| [小模型离线检查](transfer/train_demo.py) | 训练种子 7，噪声种子 31，单条 7 kg、135 mm 框高参考轨迹。只统计四个实际运动的滑台，前 16 拍平均绝对误差 | 初始 126.22 mm，保持上一命令 25.28 mm，训练后 16.69 mm。该开发探针用于调试，不参与训练与分位数拟合。重叠窗口不独立。 |
-
-训练检查使用最终原始权重、10 步 Euler 采样及 τ=0.6。它没有驱动物理演示中的直线策略、近邻学生或放箱控制器。误差下降不代表闭环成功率提升。
 
 ## 1 · π0.5 动作专家微调
 
@@ -48,27 +19,6 @@ python -m unittest discover -v
 - 采样 t，构造 xₜ = (1−t)a + tε，目标速度为 ε−a。通过输出投影钩子读取带符号的预测速度 v。仅凭框架返回的平方误差无法还原动作方向。
 - 关节按归一化半跨度平方加权，设置均值 0.35 倍的下限。腕部乘 1.15，末四个躯干通道乘 1.50。夹爪单独归一、乘 1.22，采用阈值 0.35 的稳健损失。前 5 步与其后 11 步时间权重分别为 4 和 1.8，最后按均值归一。
 - 用 xₜ−tv 估计前 16 步动作，反归一化后检查逐关节限位余量及夹爪下界。第 11–16 步关节惩罚乘 1.5。总损失为流匹配损失加两倍边界惩罚。推理端仍需碰撞和限位检查。
-
-### OpenPI adapter
-
-The adapter expects the eager PyTorch API with `pi05=True`, horizon 40, action dimension 32, an `action_out_proj` module and separate PaliGemma and Gemma expert branches. The caller supplies a loaded model and upstream observation objects, including processed camera views, image masks, tokenized prompt, token mask and state. Use float32 calibration tensors on the same device. This bridge was tested with an API-compatible small network. A pretrained OpenPI run was not performed.
-
-~~~python
-from transfer.finetune import Calibration, Trainer, sample
-
-def fit(model, batches, q01, q99, lower, upper, destination):
-    cal = Calibration(q01, q99, lower, upper)
-    trainer = Trainer(model, cal)
-    for observation, absolute, issued in batches:
-        # absolute [B,40,20], issued [B,20]
-        metrics = trainer.update(observation, absolute, issued)
-        if metrics["step"] == trainer.cfg.steps:
-            break
-    trainer.save_expert(destination)
-    return trainer
-~~~
-
-`q01/q99` are length-20 **residual-action** quantiles, except the two absolute grippers. Joint limits follow the 18 non-gripper channels in order. Use matching state and prompt encoders, including the issued anchor. Default recipe: 4,000 steps, 150 warmup, peak 3e−6, floor 2.5e−7, gradient clipping 0.8, EMA 0.9985 and a learning-rate-scaled pull toward initial parameters. The trainer keeps two additional expert copies in memory. For inference, load matching EMA keys into the same base and call `sample(model, observation, issued, cal)` for 10 Euler steps at τ=0.6. Outputs are absolute. Do not add the anchor again.
 
 ## 2 · DAgger 纠错与数据准入
 

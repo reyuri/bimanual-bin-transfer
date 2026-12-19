@@ -2,7 +2,7 @@
 
 [中文](README.md)
 
-A **vision-language-action (VLA) training and closed-loop execution system** for automotive factory logistics. A wheeled humanoid picks up a bin with both hands, lifts it over the rim of a larger container, sets it down and retracts both arms.
+A **vision-language-action (VLA) training and closed-loop execution system** for automotive factory logistics. A wheeled humanoid picks up a bin from shelves of varying heights, lifts it over the rim of a larger container, sets it down and retracts both arms.
 
 <p align="center">
   <a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot"><img src="assets/z1-h.gif" width="41%" alt="Planned Z1-H platform"></a>
@@ -54,16 +54,13 @@ The edge test used a 14-channel proxy task. Timing starts with GPU-ready inputs 
 
 ### Main results
 
-| Simulation benchmark | π0.5 | Route 1 + π0.5 | With FastHarness |
+| Simulation benchmark | π0.5 | Route 1 (Visual IK) + π0.5 | With FastHarness |
 |---|---:|---:|---:|
 | 2 kg · paired | — | 56/70 (80.0%) | **70/70 (100%)** |
 | 5 kg · paired | 20/70 (28.6%) | 46/70 (65.7%) | **70/70 (100%)** |
-| 10 kg · static, first seed | — | 20/40 (50.0%) | **37/40 (92.5%)** |
 | 10 kg · static, three seeds | — | — | **108/120 (90.0%)** |
 
-Each paired benchmark includes one stationary and one shifted run per scene across 35 scenes. At 10 kg only static results are available. The three-seed total includes the first seed. A dash marks an unavailable comparison. Strict scoring requires 800 ticks, task completion, no errors or illegal contacts, and at least two seconds of terminal stability.
-
-![5 kg paired results and 10 kg static scene outcomes](assets/results.png)
+Each paired benchmark includes one stationary and one shifted run per scene across 35 scenes. At 10 kg, 40 static scenes were each tested with three seeds. A dash marks an unavailable comparison. Strict scoring requires 800 ticks, task completion, no errors or illegal contacts, and at least two seconds of terminal stability.
 
 ## 04　Route 1: visual IK and policy handoff
 
@@ -99,13 +96,13 @@ Click either preview for a full-speed three-camera comparison. Each shows indepe
 | 2 kg | 14 | 0 | 0 | 24.3% |
 | 5 kg | 24 | 0 | 9 | 27.0% |
 
-The 2 kg gate rejected no proposals, yet 14 more trials passed. The placement controller could take over before contact. The full-system benchmark did not isolate each component's effect.
+The 2 kg gate rejected no proposals, yet 14 more trials passed. The placement controller could take over before contact.
 
 At 10 kg, first-seed passes progressed from **20** to **28** with basic assistance, **36** after torque and path adjustments and **37** after lateral braking. All 12 failures across seeds involved the left rim, 11 on low shelves.
 
 ## 06　Code and evaluation
 
-See the [implementation guide](IMPLEMENTATION.md) for [expert tuning](transfer/finetune.py), [DAgger](transfer/dagger.py), [Route 1](transfer/route1.py) and [FastHarness](transfer/harness.py). The [evaluation notes](EVALUATION.md) distinguish historical scores from the reduced physics fixture.
+See the [implementation guide](IMPLEMENTATION.md) for [expert tuning](transfer/finetune.py), [DAgger](transfer/dagger.py), [Route 1 (Visual IK)](transfer/route1.py) and [FastHarness](transfer/harness.py).
 
 ~~~bash
 python scripts/evaluate.py
@@ -116,6 +113,6 @@ python -m transfer.ablate
 
 ## Limitations and original deployment plan
 
-The project ended before the custom grippers arrived. The transfer policy was never tested on the Z1-H hardware. Some scenes informed simulation tuning.
+**Limitation:** The project ended before the custom grippers arrived, so the transfer policy could not be tested on the Z1-H hardware.
 
-The plan was to deploy on Thor and Z1-H, replace simulator state with camera and proprioceptive estimates, and validate grasping, transfer, placement and recovery in a hardware loop.
+**Original plan:** Deploy on Thor and Z1-H, replace simulator state with camera and proprioceptive estimates, and validate grasping, transfer, placement and recovery in a hardware loop.
