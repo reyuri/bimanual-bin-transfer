@@ -57,6 +57,16 @@ class ReplayTests(unittest.TestCase):
             self.assertTrue({"lift", "center", "lower", "hold"} <= set(events))
         self.assertFalse(harness.run(Scene(), budget=1)[0])
 
+    def test_gate_alone_is_not_placement(self):
+        s = Scene()
+        ok, counts = harness.run(s, gate=True, placement=False)
+        self.assertFalse(ok)
+        self.assertFalse(s.collision)
+        self.assertEqual(counts["blocked"], 1)
+        self.assertTrue(harness.run(Scene(), gate=False, placement=True)[0])
+        with self.assertRaises(ValueError):
+            harness.preview(Scene(), np.zeros((16, 1)))
+
     def test_collect_and_split(self):
         fit = {"a"}
         windows = dagger.collect(Scene(), "a", fit, straight_policy)

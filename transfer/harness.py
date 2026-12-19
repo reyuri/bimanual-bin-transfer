@@ -14,6 +14,9 @@ class Review:
 
 
 def preview(scene, chunk, execute=16):
+    chunk = np.asarray(chunk)
+    if execute <= 0 or chunk.ndim != 2 or chunk.shape[1] != 4 or len(chunk) < execute:
+        raise ValueError("Expected at least one complete [execute,4] control window")
     sim = scene.fork()
     margin = float("inf")
     for i, cmd in enumerate(chunk[:execute]):
@@ -28,6 +31,7 @@ def preview(scene, chunk, execute=16):
 
 
 def select(scene, proposal, alternatives=(), execute=16):
+    proposal = np.asarray(proposal)
     if execute <= 0 or len(proposal) < execute:
         raise ValueError("Incomplete execution window")
     first = preview(scene, proposal, execute)
@@ -66,21 +70,27 @@ def place(scene, clearance=.045):
     return stage, cmd
 
 
-def run(scene, assisted=True, budget=200):
-    """Deliberately naive straight-line policy exposes the rim collision."""
+def run(scene, assisted=True, budget=200, *, gate=None, placement=None):
+    """Same straight-line proposal in all modes. Without a gate, PLACE starts at reset."""
+    gate = assisted if gate is None else gate
+    placement = assisted if placement is None else placement
     counts = {}
     holding = 0
-    takeover = False
+    takeover = placement and not gate
     ticks = 0
     while ticks < budget:
         if not takeover:
             chunk = ramp(scene.data.ctrl.copy(), scene.ik(GOAL, .041), 40)
-            if assisted:
+            if gate:
                 mode, plan = select(scene, chunk)
-                takeover = mode != "policy"
-                if takeover:
-                    counts["rejected"] = 1
-                    continue
+                if mode != "policy":
+                    counts["rejected"] = counts.get("rejected", 0) + 1
+                    if placement:
+                        takeover = True
+                        continue
+                    if not len(plan):
+                        counts["blocked"] = 1
+                        return False, counts
             else:
                 mode, plan = "policy", chunk[:16]
         elif scene.settled():

@@ -1,5 +1,5 @@
 """Action-expert tuning for an eager OpenPI PI0Pytorch configured with pi05=True."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import math
 
 import torch
@@ -18,6 +18,9 @@ class Calibration:
     upper: torch.Tensor     # [18]
 
     def __post_init__(self):
+        if any(v.dtype != torch.float32 or not torch.isfinite(v).all()
+               for v in (self.q01, self.q99, self.lower, self.upper)):
+            raise ValueError("Calibration requires finite float32 vectors")
         if [v.shape for v in (self.q01, self.q99, self.lower, self.upper)] != [
                 (20,), (20,), (18,), (18,)]:
             raise ValueError("Expected calibration vectors of length 20/20/18/18")
@@ -172,5 +175,6 @@ class Trainer:
                     boundary=barrier.item(), grad_norm=norm.item(), lr=lr)
 
     def save_expert(self, path):
-        torch.save({"step": self.step, "ema": self.ema,
+        torch.save({"step": self.step, "ema": self.ema, "recipe": asdict(self.cfg),
+                    "calibration": asdict(self.cal),
                     "expert": {k: p.detach() for k, p in self.params.items()}}, path)

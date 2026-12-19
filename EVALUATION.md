@@ -6,7 +6,16 @@
 
 `data/rollouts.csv` contains 500 final FastHarness evaluations exported from 11 run summaries. Each load has three static runs of 40 cases. The 2 kg and 5 kg sets each add 35 stationary controls and 35 shifted cases. Development runs and intermediate tuning runs are excluded.
 
-`data/baselines.csv` contains aggregate reference counts. The evaluator prints a reference only when the denominator matches. These counts cannot recover per-episode regressions. The 10 kg R1 reference covers seed slot 1 only. The 5 kg split uses the revised scene set matched to the 2 kg benchmark. Do not combine it with earlier 5 kg results.
+[Static references](data/baselines.csv) contain 13 seed-slot summaries from five runs. Grasp, lift, rest, protocol, illegal contact and strict counts are separate events, not disjoint failure bins. The 10 kg R1 reference covers seed slot 1 only. Static per-episode regressions cannot be reconstructed. The 5 kg split uses the revised scene set matched to the 2 kg benchmark.
+
+[Paired references](data/paired_baselines.csv) contain 210 terminal records from three runs. At each load, 35 of 40 registered families had both trials available. The same five unavailable families are excluded throughout. Each pair has one stationary control and one lateral shift with 16 or 32 ticks of lead time. Join by payload, case ID and condition, with a height check. Baseline seed values are unavailable, so matching does not establish identical policy noise.
+
+| R1 → assisted | Stationary | Shifted | Failed → passed | Passed → failed |
+|---|---:|---:|---:|---:|
+| 2 kg | 27 → 35 | 29 → 35 | 14 | 0 |
+| 5 kg | 22 → 35 | 24 → 35 | 24 | 0 |
+
+The 5 kg native policy scored 11 stationary and 9 shifted passes. The original fixed-height pilot, correction-window counts, intermediate 10 kg tuning runs and video failure descriptions are historical notes, outside the exported score tables. Multiple seeds repeat scenes. Treat these as engineering benchmarks on known layouts.
 
 | Payload | Policy checkpoint | Front end | Final execution |
 |---|---|---|---|
@@ -52,6 +61,6 @@ Each MP4 stacks the baseline above the assisted run and ends at the shorter reco
 
 ## Limits and next experiment
 
-FastHarness uses simulator poses, contact telemetry, joint loads and a physics copy. This implementation adapts the execution-time approach cited in the experiment notes ([FastHarness reference](https://arxiv.org/abs/2610.31427)). The reported system includes a task-specific placement controller. No hardware performance is claimed.
+“FastHarness” is the project label for a task-specific execution layer inspired by [FastHarness: Experience-Driven Review Scheduling for Vision-Language-Action Policies](https://arxiv.org/abs/2610.31427). The project uses simulator poses, contact telemetry, joint loads, a physics copy and a placement controller. It does not reproduce the paper's learned review scheduling or establish hardware performance.
 
 To isolate the mechanism, hold weights, scenes, seeds and episode budgets fixed on new scene families. Compare R1, gate only, placement only and the complete system. Toggle final hold separately. Record paired gains and regressions, contact location, timing and intervention share.

@@ -81,8 +81,11 @@ def route_chunk(height, tick, descent, previous, ik_path, policy, limits):
     end = descent + 80 + {400: 80, 540: 64, 680: 0}[height]
     j = [i for i in range(20) if i not in (7, 15)]
     out = np.array(policy, dtype=float, copy=True)
-    if out.shape != (len(ik_path), 20):
+    if (out.shape != (len(ik_path), 20) or np.shape(ik_path) != (len(out), 18)
+            or np.shape(previous) != (20,)):
         raise ValueError("Expected matching IK and policy horizons")
+    if not all(np.isfinite(x).all() for x in (previous, ik_path, out)):
+        raise ValueError("Non-finite IK or policy input")
     last = np.asarray(previous)[j]
     for i, q in enumerate(ik_path):
         t = tick + i

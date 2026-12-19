@@ -37,6 +37,8 @@ class Supervisor:
     phase: str = ""
 
     def decide(self, t):
+        if self.phase == "stop":
+            return "stop"
         if t.stable_s >= 2 or (t.stable_s >= .12 and t.hand_clearance >= .035):
             self.phase = ""
             return "hold"
@@ -54,6 +56,7 @@ class Supervisor:
             return "release_retract"
         if not t.grasped or t.floor:
             self.stalled = 0
+            self.best_xy, self.best_z = float("inf"), -float("inf")
             return "policy"
         if t.distance_xy <= self.best_xy-.02 or t.above_source >= self.best_z+.02:
             self.best_xy = min(self.best_xy, t.distance_xy)
@@ -70,6 +73,8 @@ class Supervisor:
 
     def account(self, action, ticks, completed=True):
         """Call after each executed primitive. Completion is supplied by feedback."""
+        if self.phase == "stop" or action == "stop":
+            raise ValueError("Cannot execute a stop decision")
         if ticks <= 0:
             raise ValueError("Expected positive elapsed ticks")
         if self.phase:

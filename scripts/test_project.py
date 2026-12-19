@@ -1,6 +1,10 @@
 import unittest
-from action_chunk import decode
-from evaluate import strict, verify
+if __package__:
+    from .action_chunk import decode
+    from .evaluate import strict, verify, references, read
+else:
+    from action_chunk import decode
+    from evaluate import strict, verify, references, read
 
 
 class ContractTests(unittest.TestCase):
@@ -28,6 +32,34 @@ class ContractTests(unittest.TestCase):
         rows = verify()
         self.assertEqual(sum(map(strict, rows)), 488)
         self.assertEqual(sum(int(r["place_steps"]) > 0 for r in rows), 500)
+        refs, paired, fh = references(rows)
+        self.assertEqual(len(paired), 210)
+        self.assertEqual(len(fh), 140)
+        self.assertEqual([sum(int(r["strict"]) for r in refs if r["kg"] == k and
+                              r["system"] == m) for k, m in
+                          [("2","pi05"), ("2","R1"), ("5","pi05"), ("5","R1"), ("10","R1")]],
+                         [61, 113, 38, 90, 20])
+        for kg, expected in [("2", (27, 29)), ("5", (22, 24))]:
+            self.assertEqual(tuple(sum(strict(r) for r in paired if r["kg"] == kg and
+                                       r["system"] == "R1" and r["condition"] == c)
+                                   for c in ("none", "after")), expected)
+        heavy = [r for r in rows if r["kg"] == "10"]
+        self.assertEqual([sum(strict(r) for r in heavy if r["slot"] == s) for s in "123"],
+                         [37, 36, 35])
+        self.assertEqual([sum(strict(r) for r in heavy if r["height_mm"] == h)
+                          for h in ("400", "540", "680")], [28, 41, 39])
+
+    def test_duplicate_baseline(self):
+        paired = read("paired_baselines.csv")
+        paired[1] = paired[0]
+        with self.assertRaises(ValueError):
+            references(verify(), paired)
+
+    def test_wrong_dynamic_seed(self):
+        rows = read("rollouts.csv")
+        next(r for r in rows if r["condition"] == "none")["seed"] = "-1"
+        with self.assertRaises(ValueError):
+            verify(rows)
 
 
 if __name__ == "__main__":

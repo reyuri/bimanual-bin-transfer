@@ -13,20 +13,32 @@
 
 ## Quick start
 
-Use a fresh Python 3.9–3.12 environment. Run from the repository root. No GPU, renderer or model download is required for the examples. To run only the simulation, install `requirements-sim.txt` instead. The training example uses a small state-only test model, not π0.5 weights.
+Tested on Windows x64, Python 3.9.23, CPU. Run from the repository root in a clean virtual environment. No GPU, renderer or model download is required. To run only the simulation, install `requirements-sim.txt` instead and omit training and training tests. The small network has no image encoder or π0.5 weights.
 
 ~~~bash
 python -m venv .venv
 # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 # Linux / macOS: source .venv/bin/activate
 python -m pip install -r requirements-train.txt
+python -m pip check
 python -m transfer.demo
+python -m transfer.ablate
 python -m transfer.train_demo --save tiny.pt
-python -m unittest discover -s tests -v
-python -m unittest discover -s scripts -v
+python -m unittest discover -v
 ~~~
 
-预期现象：2、5、10 kg 均输出 `straight=False guarded=True`。两次纠错后窗口库从 16 扩至 32，每个已见训练条件连续稳定 50 拍。训练示例打印 80 步中的五次损失，输出文件只含小模型的可训练参数、EMA 和步数。它不能用于原机器人。
+如需匹配本次 Windows / Python 3.9 的间接依赖，在 pip install 命令后追加 `-c constraints-win-py39.txt`。其他平台未实测。出图另需 Pillow，见[评测说明](EVALUATION.md)。
+
+预期现象：2、5、10 kg 均输出 `straight=False guarded=True`。两次纠错后窗口库从 16 扩至 32，每个已见训练条件连续稳定 50 拍。小网络训练 600 步，保存参数、EMA、步数、配方与标定。文件不含优化器状态，不能直接断点续训。
+
+### 哪些结果可以独立复现
+
+| 实验 | 输入与对照 | 本机结果与局限 |
+|---|---|---|
+| [控制器消融](transfer/ablate.py) | 2/5/10 kg × 95/125/160 mm 框高，每种控制方式 9 局，预算 200 拍 | 直行 9 局撞框；仅门控 9 局阻塞；直接放置与预审后接管均 9 局落稳。直接放置从复位即启动，故两者接管时刻不同。 |
+| [小模型离线检查](transfer/train_demo.py) | 训练种子 7，噪声种子 31，单条 7 kg、135 mm 框高参考轨迹。只统计四个实际运动的滑台，前 16 拍平均绝对误差 | 初始 126.22 mm，保持上一命令 25.28 mm，训练后 16.69 mm。该开发探针用于调试，不参与训练与分位数拟合。重叠窗口不独立。 |
+
+训练检查使用最终原始权重、10 步 Euler 采样及 τ=0.6。它没有驱动物理演示中的直线策略、近邻学生或放箱控制器。误差下降不代表闭环成功率提升。
 
 ## 1 · π0.5 动作专家微调
 
@@ -66,7 +78,7 @@ def fit(model, batches, q01, q99, lower, upper, destination):
 
 - **可运行示例**：用带距离门限的近邻学生展示窗口如何改变后续动作。每执行 8 步重新查询。第二轮增加框高后重新采样，再复测两个训练条件。这个结果只说明纠错数据能在已见条件回放。
 - **20 维接口**：`admit_robot_plan` 对外部求解结果检查首步跳变、逐步连续性、40 步偏移及夹爪变化。调用方提供完整回放器，返回 pre-action 状态、稳定时长、非法接触、净空和完成标志。该接口不包含原机器人求解器。
-- **训练混采**：每批 7 个常规、2 个扰动、1 个动态、6 个后段纠错窗口。示例用不同质量和框高填充采样槽，DYN 槽没有模拟移动物体。四轴滑台位移只做张量接口测试，没有弧度意义。
+- **训练混采**：原实验每批 7 个常规、2 个扰动、1 个动态、6 个后段纠错窗口。静态示例单独配置 heavy 槽，缺少 DYN 时原采样器会报错。四轴滑台位移只做张量接口测试，没有弧度意义。原训练的分高度与阶段采样、图像编码、状态噪声、显存管理和优化器参数分组未完整移植。
 
 ## 3 · Route 1 视觉几何与交接
 

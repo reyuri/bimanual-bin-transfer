@@ -45,6 +45,8 @@ def admit_robot_plan(family, train_families, previous, actions, replay, post=Tru
         return []
     log = replay(actions.copy())
     if (log["error"] or log["illegal_substeps"] or not log["protocol"]
+            or not np.isfinite([log["stable_s"], log["clearance_m"]]).all()
+            or not np.isfinite(log["states"]).all()
             or not log["stable_s"] >= 2-1e-8
             or not log["clearance_m"] >= .008 or len(log["states"]) != len(actions)):
         return []
@@ -53,7 +55,10 @@ def admit_robot_plan(family, train_families, previous, actions, replay, post=Tru
             for t in range(0, len(actions)-39, 8)]
 
 
-def sample_batch(bank, train_families, rng):
+ROBOT_MIX = (("N", 7), ("D", 2), ("DYN", 1), ("post", 6))
+
+
+def sample_batch(bank, train_families, rng, mix=ROBOT_MIX):
     """Slot mix from the 10 kg recipe. Families, not individual frames, are split."""
     pools = defaultdict(list)
     for w in bank:
@@ -61,7 +66,7 @@ def sample_batch(bank, train_families, rng):
             raise ValueError("Unregistered training family")
         pools[w.stream].append(w)
     result = []
-    for stream, count in (("N", 7), ("D", 2), ("DYN", 1), ("post", 6)):
+    for stream, count in mix:
         if not pools[stream]:
             raise ValueError(f"Empty stream: {stream}")
         result.extend(pools[stream][i] for i in rng.integers(len(pools[stream]), size=count))
@@ -69,9 +74,14 @@ def sample_batch(bank, train_families, rng):
 
 
 def solve(snapshot, family, train_families, stream="post"):
-    """Try several clearances. Replay the complete plan before committing windows."""
+    """Collect fixture training data only for registered families."""
     if family not in train_families:
         raise ValueError("Refusing to query a teacher on a held-out family")
+    return fixture_reference(snapshot, family, stream)
+
+
+def fixture_reference(snapshot, family, stream="probe"):
+    """Generate a synthetic reference trajectory for training or isolated scoring."""
     for extra in (0., .025, .055, .09):
         sim = snapshot.fork()
         x = sim.xz[0]

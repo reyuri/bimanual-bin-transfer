@@ -1,9 +1,9 @@
 """Optional figure builder. Requires Pillow and Segoe UI or DejaVu Sans."""
 from PIL import Image, ImageDraw, ImageFont
-from evaluate import ROOT, read, strict, verify
+from evaluate import ROOT, references, strict, verify
 
 rows = verify()
-refs = read("baselines.csv")
+refs, _, _ = references(rows)
 ink, gray, blue, mint, coral = "#12283e", "#4b6174", "#2865ae", "#007c70", "#bb441f"
 im = Image.new("RGB", (1800, 740), "#f3f7fb")
 draw = ImageDraw.Draw(im)

@@ -1,11 +1,13 @@
 import unittest
+import tempfile
+from pathlib import Path
 from collections import Counter
 
 import numpy as np
 import torch
 from transfer.dagger import sample_batch
 from transfer.finetune import Calibration, Trainer, Recipe, objective, sample
-from transfer.train_demo import ContractModel, make_bank, tensors
+from transfer.train_demo import ContractModel, make_bank, tensors, FIXTURE_MIX, fit_fixture_calibration
 
 
 class TrainingTests(unittest.TestCase):
@@ -37,8 +39,11 @@ class TrainingTests(unittest.TestCase):
         self.assertGreater(losses()[1].item(), 0.)
 
     def test_update(self):
-        batch = sample_batch(*make_bank(), np.random.default_rng(0))
-        self.assertEqual(Counter(w.stream for w in batch), dict(N=7, D=2, DYN=1, post=6))
+        bank, families = make_bank()
+        with self.assertRaises(ValueError):
+            sample_batch(bank, families, np.random.default_rng(0))
+        batch = sample_batch(bank, families, np.random.default_rng(0), FIXTURE_MIX)
+        self.assertEqual(Counter(w.stream for w in batch), dict(N=7, D=2, heavy=1, post=6))
         model = ContractModel()
         model.paligemma_with_expert.paligemma = torch.nn.Linear(3, 2)
         tr = Trainer(model, self.cal, Recipe(steps=1, warmup=1, peak=.001))
@@ -47,6 +52,22 @@ class TrainingTests(unittest.TestCase):
         self.assertGreater(log["grad_norm"], 0.)
         self.assertFalse(torch.equal(tr.start["action_out_proj.weight"], model.action_out_proj.weight))
         self.assertFalse(model.action_out_proj._forward_hooks)
+
+    def test_temporal_signal_and_reload(self):
+        model = ContractModel()
+        obs = torch.zeros(1, 18)
+        issued = torch.zeros(1, 20)
+        cal = fit_fixture_calibration(make_bank()[0])
+        out = sample(model, obs, issued, cal, tau=0.)
+        self.assertFalse(torch.allclose(out[:, 0], out[:, -1]))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "expert.pt"
+            Trainer(model, cal).save_expert(path)
+            saved = torch.load(path, map_location="cpu", weights_only=True)
+            other = ContractModel()
+            other.load_state_dict(saved["expert"])
+            recovered = sample(other, obs, issued, Calibration(**saved["calibration"]), tau=0.)
+            torch.testing.assert_close(out, recovered)
 
     def test_sample(self):
         model = ContractModel()

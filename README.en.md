@@ -8,7 +8,9 @@ A two-arm robot picks a bin from a shelf, clears the rim of a receiving containe
 
 **2 kg · 401 mm shelf.** The baseline stalls during lift. The assisted controller straightens the torso to reduce the moment arm, carries the bin along an arc and finishes with 13.12 seconds of stability. [Three-camera replay](assets/2kg-three-views.mp4)
 
-## Results
+## Archived benchmark
+
+The full controller used simulator poses, contacts and joint loads. This repository supports score reconstruction and separate reduced experiments. It does not contain the original robot, visual networks or pretrained weights.
 
 ![System comparison and per-scene 10 kg results](assets/results.png)
 
@@ -19,7 +21,7 @@ A two-arm robot picks a bin from a shelf, clears the rim of a receiving containe
 | 10 kg static, first seed | — | 20/40 | **37/40** |
 | 10 kg static, three seeds | — | — | **108/120** |
 | 2 kg lateral shift, ±20 mm | — | 29/35 | **35/35** |
-| 5 kg lateral shift, ±20 mm | — | 24/35 | **35/35** |
+| 5 kg lateral shift, ±20 mm | 9/35 | 24/35 | **35/35** |
 
 Static evaluation uses 40 scenes × 3 seeds per load. Shift rows exclude stationary controls. Strict success requires a full 800-step episode, task completion, no errors or illegal contacts and at least two seconds of final stability. Some scenes informed tuning. Results describe this simulation benchmark.
 
@@ -41,7 +43,10 @@ Static evaluation uses 40 scenes × 3 seeds per load. Shift rows exclude station
 ~~~bash
 python -m pip install -r requirements-sim.txt
 python -m transfer.demo
+python -m transfer.ablate
 ~~~
+
+Across nine deterministic fixture settings, the gate alone stopped before contact in all nine. Both immediate placement and preview-triggered placement completed all nine. This check does not establish an advantage over immediate placement.
 
 The standalone MuJoCo fixture starts with a constrained grasp. A straight transfer hits a rim. A physics preview triggers lift, centering and descent. Two correction rounds replay seen training conditions. This fixture is separate from the benchmark. See [implementation notes](IMPLEMENTATION.md) for the CPU training exercise and the OpenPI model interface.
 
