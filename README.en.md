@@ -43,6 +43,8 @@ The edge test used a 14-channel proxy task. Timing starts with GPU-ready inputs 
 
 ## 03　Six stages of development
 
+**π0.5 fine-tuning.** We froze the PaliGemma vision-language backbone and used flow matching to fine-tune all 18 Transformer blocks of the action expert, both action projections and the time-conditioning MLP. [Layer details and training settings](IMPLEMENTATION.md)
+
 | Stage | Work | Outcome |
 |---|---|---|
 | 1 · Edge screening | Profile latency, memory and power | Four candidates advanced |
@@ -56,11 +58,14 @@ The edge test used a 14-channel proxy task. Timing starts with GPU-ready inputs 
 
 | Simulation benchmark | π0.5 | Route 1 (Visual IK) + π0.5 | With FastHarness |
 |---|---:|---:|---:|
-| 2 kg · paired | — | 56/70 (80.0%) | **70/70 (100%)** |
-| 5 kg · paired | 20/70 (28.6%) | 46/70 (65.7%) | **70/70 (100%)** |
+| 2 kg · paired development | 10/22 (45.5%) | **19/22 (86.4%)** | — |
+| 2 kg · paired test | Unreported | 56/70 (80.0%) | **70/70 (100%)** |
+| 5 kg · paired test | 20/70 (28.6%) | 46/70 (65.7%) | **70/70 (100%)** |
 | 10 kg · static, three seeds | — | — | **108/120 (90.0%)** |
 
-Each paired benchmark includes one stationary and one shifted run per scene across 35 scenes. At 10 kg, 40 static scenes were each tested with three seeds. A dash marks an unavailable comparison. Strict scoring requires 800 ticks, task completion, no errors or illegal contacts, and at least two seconds of terminal stability.
+Each paired scene includes one stationary and one shifted trial. The development split covers 11 scenes and the test split covers 35. At 10 kg, 40 static scenes were each tested with three seeds.
+
+**Strict success** requires 800 ticks, task completion, no errors or illegal contacts, and at least two seconds of terminal stability. [Results by condition and evaluation protocol](EVALUATION.md)
 
 ## 04　Route 1: visual IK and policy handoff
 

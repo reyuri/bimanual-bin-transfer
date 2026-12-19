@@ -6,6 +6,20 @@
 
 The main table compares paired stationary and perturbed trials at 2 and 5 kg, and static trials at 10 kg. The shift is a controlled lateral displacement of ±20 mm before descent. This protocol does not measure generalization to arbitrary object motion. The two intervention videos illustrate static failure modes, separate from the paired table.
 
+## 2 kg · 原生策略与 Route 1 对照
+
+| 评测集 | 条件 | 原生 π0.5（V10_R1） | Route 1 v6 + π0.5 |
+|---|---|---:|---:|
+| Dev-11 | 静止对照 | 7/11 | 9/11 |
+| Dev-11 | 途中横移 | 3/11 | 10/11 |
+| **Dev-11 合计** | **动静配对** | **10/22（45.5%）** | **19/22（86.4%）** |
+| 正式集 | 动静配对 | 未记录 | 56/70（80.0%） |
+| Test-ID40 × 3 | 静态，三种子合计 | 61/120（50.8%） | 113/120（94.2%） |
+
+开发集多通过的 9 局中，7 局来自途中横移条件。开发集成绩来自实验报告汇总，未计入正式集逐局统计。[静态基线](data/baselines.csv)中原生策略三轮分别通过 19、21、21 局，每轮 40 局。
+
+The development results are aggregate counts from the experiment report. The 50.8% baseline belongs to the static benchmark. The paired test report provides no native 2 kg score.
+
 ## Edge screening
 
 Thor T5000, 120 W, batch 1. A common proxy sequence supplied three RGB views, 14 state channels and one fixed prompt. Each configuration ran 10 warmup calls, 30 s of continuous warmup and three rounds of 50 measured calls. CUDA-synchronized wall time excludes input preprocessing, host transfers, model loading and initial compilation. The 200 ms screen concerns mean policy latency only. It does not establish the end-to-end latency of the Z1-H system with physics previews.

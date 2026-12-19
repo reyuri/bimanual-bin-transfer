@@ -47,8 +47,16 @@ class TrainingTests(unittest.TestCase):
         model = ContractModel()
         model.paligemma_with_expert.paligemma = torch.nn.Linear(3, 2)
         tr = Trainer(model, self.cal, Recipe(steps=1, warmup=1, peak=.001))
-        self.assertFalse(model.paligemma_with_expert.paligemma.weight.requires_grad)
+        frozen = model.paligemma_with_expert.paligemma
+        branches = (model.paligemma_with_expert.gemma_expert, model.action_in_proj,
+                    model.action_out_proj, model.time_mlp_in, model.time_mlp_out)
+        expected = {p for branch in branches for p in branch.parameters()}
+        self.assertEqual(expected, {p for p in model.parameters() if p.requires_grad})
+        self.assertEqual(expected, {p for g in tr.opt.param_groups for p in g["params"]})
+        self.assertTrue(all(not p.requires_grad for p in frozen.parameters()))
         log = tr.update(*tensors(batch))
+        self.assertTrue(all(p.grad is not None for p in expected))
+        self.assertTrue(all(p.grad is None for p in frozen.parameters()))
         self.assertGreater(log["grad_norm"], 0.)
         self.assertFalse(torch.equal(tr.start["action_out_proj.weight"], model.action_out_proj.weight))
         self.assertFalse(model.action_out_proj._forward_hooks)
