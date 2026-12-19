@@ -4,6 +4,16 @@
 
 ## Scope
 
+The main table compares paired stationary and perturbed trials at 2 and 5 kg, and static trials at 10 kg. The shift is a controlled lateral displacement of ±20 mm before descent. This protocol does not measure generalization to arbitrary object motion. The two intervention videos illustrate static failure modes, separate from the paired table.
+
+## Edge screening
+
+Thor T5000, 120 W, batch 1. A common proxy sequence supplied three RGB views, 14 state channels and one fixed prompt. Each configuration ran 10 warmup calls, 30 s of continuous warmup and three rounds of 50 measured calls. CUDA-synchronized wall time excludes input preprocessing, host transfers, model loading and initial compilation. The 200 ms screen concerns mean policy latency only. It does not establish the end-to-end latency of the Z1-H system with physics previews.
+
+The four shortlisted models used different training budgets. The fixed-height 20-trial pilot combined ten development and ten additional cases. The GR00T checkpoint was an early diagnostic. These historical measurements are reported from experiment notes and are outside the CSV export.
+
+## Rollout data
+
 `data/rollouts.csv` contains 500 final FastHarness evaluations exported from 11 run summaries. Each load has three static runs of 40 cases. The 2 kg and 5 kg sets each add 35 stationary controls and 35 shifted cases. Development runs and intermediate tuning runs are excluded.
 
 [Static references](data/baselines.csv) contain 13 seed-slot summaries from five runs. Grasp, lift, rest, protocol, illegal contact and strict counts are separate events, not disjoint failure bins. The 10 kg R1 reference covers seed slot 1 only. Static per-episode regressions cannot be reconstructed. The 5 kg split uses the revised scene set matched to the 2 kg benchmark.
@@ -54,10 +64,10 @@ Run from the repository root. The plot uses Segoe UI or DejaVu Sans. The evaluat
 
 | Pair | Identification | Baseline observation | Assisted outcome |
 |---|---|---|---|
-| [2 kg](assets/2kg-three-views.mp4) | 3000024, slot 1, 401 mm | Lift stalls, joint limit at 29.44 s | 288 placement steps, 13.12 s stable |
-| [5 kg](assets/5kg-three-views.mp4) | 3000005, slot 1, 685 mm | Neighbor contact at 16.54 s, peak tilt about 52° | 245 placement steps, 13.60 s stable |
+| [2 kg](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#2kg) | 3000024, slot 1, 401 mm | Lift stalls, joint limit at 29.44 s | 288 placement steps, 13.12 s stable |
+| [5 kg](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#5kg) | 3000005, slot 1, 685 mm | Neighbor contact at 16.54 s, peak tilt about 52° | 245 placement steps, 13.60 s stable |
 
-Each MP4 stacks the baseline above the assisted run and ends at the shorter recording. The GIFs crop the head view, start at 7 s and 8 s respectively and run at 2×. The dark 5 kg preview uses the same gamma adjustment on both sides. The captions summarize the final outcomes. Assisted runs intervene before failure. The [four-view expert clip](assets/expert-views.mp4) is a separate demonstration.
+Each comparison stacks the baseline above the assisted run and ends at the shorter recording. The GIFs crop the head view, start at 7 s and 8 s respectively and run at 2×. The dark 5 kg preview uses the same gamma adjustment on both sides. The captions summarize the final outcomes. Assisted runs intervene before failure. The [four-view expert clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim) is a separate demonstration (3× preview). The [hardware clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot) shows the planned platform, not policy execution. Its blurred side borders were cropped and the audio removed. All four clips are playable locally via `docs/index.html`.
 
 ## Limits and next experiment
 

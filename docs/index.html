@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimanual Bin Transfer · 视频演示</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0;background:#091524;color:#eff6ff}
+main{max-width:1100px;margin:auto;padding:24px 4vw}header,footer{display:flex;gap:1em;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{font-size:14px;color:#91afcb;letter-spacing:.04em}a{color:#69e1c4;text-decoration:none}a:hover,a:focus{text-decoration:underline}
+h1{font-size:clamp(22px,3vw,32px);line-height:1.2;margin:24px 0 8px}p{color:#bcd0e4;margin:0 0 16px}
+video{display:block;background:#030913;width:100%;height:min(58vh,62vw);border-radius:8px;object-fit:contain}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 22px}
+nav a{border:1px solid #32465d;padding:12px 14px;border-radius:7px;color:#c4d7ea;font-weight:600}
+small{font:12px monospace;display:block;margin-bottom:4px;color:#8faccc}
+[aria-current]{border-color:#54dec0;color:#71ebcd;background:#123239}
+footer{font-size:14px;color:#8faccc}button{border:0;background:none;color:#69e1c4;cursor:pointer;font:inherit}
+@media(max-width:660px){nav{grid-template-columns:repeat(2,1fr)}video{height:70vw}main{padding-top:15px}}
+</style>
+<main>
+<header><a href="https://github.com/reyuri/bimanual-bin-transfer">← GitHub · Bimanual Bin Transfer</a><button id="lang">English</button></header>
+<h1 id="heading"></h1><p id="note"></p>
+<video controls playsinline muted autoplay preload="metadata" id="player"></video>
+<nav id="clips"></nav>
+<footer><span id="caption"></span><a id="download" download></a></footer>
+</main>
+<script>
+const records=[
+ ['robot','z1-h','Z1-H 拟用本体','Z1-H platform','轮式人形机器人的本体演示。项目中的搬运策略仅在仿真内验证。','Platform footage only. The transfer policy was evaluated in simulation.'],
+ ['sim','expert-views','5 kg 仿真示范','5 kg demonstration','540 mm 货架 · 左上为全景，右上为头部，下排为左右腕相机。','540 mm shelf. Overview and head camera above, wrist cameras below.'],
+ ['2kg','2kg-three-views','2 kg 低位抬升','2 kg low shelf','上排 R1 在低位抬升时停滞。下排加入 FastHarness，直腰后完成转运。','Top: R1 stalls during lift. Bottom: FastHarness straightens the torso and completes the transfer.'],
+ ['5kg','5kg-three-views','5 kg 高位越框','5 kg rim clearance','上排 R1 在 16.54 秒碰到邻箱。下排加入 FastHarness，抬高越障后对心下放。','Top: R1 strikes a neighboring bin at 16.54 s. Bottom: FastHarness clears the obstacle and lowers the bin.']
+];
+const el=id=>document.getElementById(id);
+let en=new URLSearchParams(location.search).get('lang')==='en';
+function show(){
+ const row=records.find(r=>'#'+r[0]===location.hash)||records[0];
+ document.documentElement.lang=en?'en':'zh-CN';
+ el('lang').textContent=en?'中文':'English';
+ el('heading').textContent=row[en?3:2];
+ el('note').textContent=row[en?5:4];
+ el('caption').textContent=en?'Original speed · Silent footage':'原速播放 · 无音轨';
+ el('download').textContent=en?'Download MP4 ↓':'下载 MP4 ↓';
+ const src='media/'+row[1]+'.mp4';
+ el('download').href=src;
+ const v=el('player');
+ if(v.getAttribute('src')!==src){v.poster='media/'+row[1]+'.jpg';v.src=src;v.play().catch(()=>{});}
+ el('clips').replaceChildren(...records.map((r,i)=>{
+   const a=document.createElement('a');a.href='#'+r[0];
+   const n=document.createElement('small');n.textContent=['01   PLATFORM','02   MUJOCO','03   RECOVERY','04   RECOVERY'][i];
+   a.append(n,r[en?3:2]);if(row===r)a.setAttribute('aria-current','page');return a;
+ }));
+}
+el('lang').onclick=()=>{en=!en;show()};
+window.addEventListener('hashchange',show);show();
+</script>
+</html>
