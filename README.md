@@ -3,18 +3,18 @@
 面向汽车制造物流场景的**双臂人形机器人 VLA 仿真训练与闭环执行系统**。机器人从多高度货架取出小料箱。双臂协同抬升料箱，越过大料框边沿，落稳后松爪并撤臂。
 
 <p align="center">
-  <a href="https://reyuri.github.io/bimanual-bin-transfer/#robot"><img src="assets/z1-h.gif" width="41%" alt="智动力 Z1-H 拟用本体演示"></a>
+  <a href="https://reyuri.github.io/bimanual-bin-transfer/#robot"><img src="assets/z1-h.gif" width="41%" alt="ZDL Z1-H 拟用本体演示"></a>
   <a href="https://reyuri.github.io/bimanual-bin-transfer/#sim"><img src="assets/expert.gif" width="55%" alt="MuJoCo 5 kg 专家示范，540 mm 货架，四视角同步"></a>
 </p>
-<p align="center"><a href="https://reyuri.github.io/bimanual-bin-transfer/#robot">▶ 拟用本体 · 智动力 Z1-H</a>　　<a href="https://reyuri.github.io/bimanual-bin-transfer/#sim">▶ MuJoCo · 5 kg 四视角示范</a></p>
+<p align="center"><a href="https://reyuri.github.io/bimanual-bin-transfer/#robot">▶ 拟用本体 · ZDL Z1-H</a>　　<a href="https://reyuri.github.io/bimanual-bin-transfer/#sim">▶ MuJoCo · 5 kg 四视角示范</a></p>
 
 左侧展示计划采用的轮式人形机器人，右侧展示仿真专家轨迹。**搬运策略在 MuJoCo 中完成闭环验证**，2 kg、5 kg 动静配对试验各通过 **70/70**，10 kg 静态试验通过 **108/120**。
 
-## 01　任务与系统架构
+## 01　系统架构
 
 | 任务配置 | 规格 |
 |---|---|
-| 本体 | 智动力 Z1-H · 20 DoF，左臂 7 + 右臂 7 + 腰部 4 + 左右夹爪 2 |
+| 本体 | ZDL Z1-H · 20 DoF，左臂 7 + 右臂 7 + 腰部 4 + 左右夹爪 2 |
 | 感知与控制 | 头部、左腕、右腕三路 RGB · 640 × 480 · 25 Hz 控制 |
 | 搬运对象 | 小料箱 400 × 300 × 148 mm → 大料框 650 × 450 × 300 mm |
 | 工况 | 400 / 540 / 680 mm 三档货架，覆盖不同初始位姿、光照、负载与途中位置扰动 |
@@ -127,8 +127,8 @@ python -m transfer.demo                    # 运行简化 MuJoCo 搬运与纠错
 python -m transfer.ablate                  # 对照动作预审与主动放置
 ~~~
 
-## 项目局限和原定计划
-
-**项目局限：** 由于项目中止，未能在 Z1-H 真机上验证料箱搬运闭环。
+## 原定计划和项目局限
 
 **原定计划：** 将已验证的方案部署到 Jetson Thor 与 Z1-H，用相机和本体传感器替代仿真状态，完成双臂抓取、搬运、放置与异常恢复的真机闭环。
+
+**项目局限：** 由于项目中止，未能在 Z1-H 真机上验证料箱搬运闭环。

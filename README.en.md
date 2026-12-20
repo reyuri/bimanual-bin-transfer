@@ -5,18 +5,18 @@
 A **vision-language-action (VLA) training and closed-loop execution system** for automotive factory logistics. A wheeled humanoid picks up a bin from shelves of varying heights, lifts it over the rim of a larger container, sets it down and retracts both arms.
 
 <p align="center">
-  <a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot"><img src="assets/z1-h.gif" width="41%" alt="Planned Z1-H platform"></a>
+  <a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot"><img src="assets/z1-h.gif" width="41%" alt="Planned ZDL Z1-H platform"></a>
   <a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim"><img src="assets/expert.gif" width="55%" alt="Four views of a 5 kg expert trajectory in MuJoCo"></a>
 </p>
-<p align="center"><a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot">▶ Z1-H platform</a>　　<a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim">▶ MuJoCo expert demonstration</a></p>
+<p align="center"><a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot">▶ ZDL Z1-H platform</a>　　<a href="https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim">▶ MuJoCo expert demonstration</a></p>
 
 The left clip shows the intended hardware and the right clip a simulated demonstration. **Policy evaluation took place in MuJoCo.** The system passed **70/70** paired trials at each of 2 kg and 5 kg, and **108/120** static trials at 10 kg.
 
-## 01　Task and system
+## 01　System architecture
 
 | Component | Specification |
 |---|---|
-| Platform | Z1-H wheeled humanoid · 20 DoF across two 7-axis arms, 4 waist axes and 2 grippers |
+| Platform | ZDL Z1-H wheeled humanoid · 20 DoF across two 7-axis arms, 4 waist axes and 2 grippers |
 | Observations and control | Head and wrist RGB cameras, 640 × 480 each · 25 Hz control |
 | Geometry | 400 × 300 × 148 mm bin into a 650 × 450 × 300 mm container |
 | Conditions | 400 / 540 / 680 mm shelves, varying poses, lighting, loads and lateral perturbations |
@@ -116,8 +116,8 @@ python -m transfer.demo
 python -m transfer.ablate
 ~~~
 
-## Limitations and original deployment plan
-
-**Limitation:** The project ended before the custom grippers arrived, so the transfer policy could not be tested on the Z1-H hardware.
+## Original deployment plan and limitations
 
 **Original plan:** Deploy on Thor and Z1-H, replace simulator state with camera and proprioceptive estimates, and validate grasping, transfer, placement and recovery in a hardware loop.
+
+**Limitation:** The project ended before the custom grippers arrived, so the transfer policy could not be tested on the Z1-H hardware.
