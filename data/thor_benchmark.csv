@@ -1,0 +1,15 @@
+model,runtime,mean_ms,peak_mib,board_w
+pi0,PyTorch,245.74,7230,73.46
+pi0,torch.compile,119.83,7306,89.14
+pi0,TensorRT,138.24,6320,82.71
+pi0.5,PyTorch,245.72,7700,74.79
+pi0.5,torch.compile,137.31,7688,90.43
+pi0.5,TensorRT,134.82,6562,92.48
+GR00T N1.7,PyTorch,168.15,7247,79.02
+GR00T N1.7,TensorRT,124.04,8002,95.77
+RDT-1B,PyTorch,519.5,4585,84.98
+RDT-1B,torch.compile,419.06,4585,92.81
+RDT-1B,TensorRT + cached text,151.29,4547,102.09
+LingBot-VLA 2.0,PyTorch,701.81,12766,59.25
+LingBot-VLA 2.0,FlashAttention + compile,399.83,12796,72.76
+LingBot-VLA 2.0,TensorRT,487.39,12294,62.94

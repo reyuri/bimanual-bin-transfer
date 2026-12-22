@@ -20,11 +20,33 @@ The main table compares paired stationary and perturbed trials at 2 and 5 kg, an
 
 The development results are aggregate counts from the experiment report. The 50.8% baseline belongs to the static benchmark. The paired test report provides no native 2 kg score.
 
+## Confidence and paired tests
+
+Three seeds on one layout are not three independent scenes. `scripts/stats.py` therefore computes an exact bootstrap over whole scenes for static scores and counts improved scenes for paired scores. Exact McNemar p-values use scenes as units.
+
+| Set | Passes | Scene-level 95% interval |
+|---|---:|---:|
+| 2 kg, static | 120/120 | 91.2 – 100% |
+| 5 kg, static | 120/120 | 91.2 – 100% |
+| 10 kg, static | 108/120 | 80.8 – 97.5% |
+
+When all 40 scenes pass every seed, the bootstrap interval collapses, so the table reports a Wilson interval on 40 scenes instead.
+
+## Policy swap
+
+[policy_swap.csv](data/policy_swap.csv) holds 240 matched trials: 40 static scenes, three seed slots, two payloads. The visual-head policy keeps the π0.5 backbone and adds an action head trained on 102 scene families for visual alignment. It is a parallel branch and never ran together with Route 1. Baseline runs store no seed value, so trials match by scene and seed slot. Some archived harness runs of an older policy reused cached baseline successes. Those files are excluded.
+
+## Execution ladder and heavy-load iterations
+
+[execution_ladder.csv](data/execution_ladder.csv) and [heavy_iterations.csv](data/heavy_iterations.csv) are aggregate counts from experiment notes. The ladder used ten fixed development scenes at 540 mm and an earlier 600-step scoring protocol. Its nine τ = 0.6 seeds scored 8, 8, 8, 9, 9, 9, 6, 8 and 9 out of 10. The 10 kg iterations reuse the first seed of the test scenes, which makes them development results. The DAgger label-timing comparison (29/60 before the added corrections, 18/60 after) used 20 development scenes with three seeds at 2 kg. The visual probe (3.4 mm, 0.84°) was measured on held-out training scenes, and the image and state swap figures come from the same notes.
+
+[stage_events.csv](data/stage_events.csv) lists the first time each task event became true, in simulated seconds, for the same 500 trials as `rollouts.csv`. A blank means the event never occurred. [training_curve.csv](data/training_curve.csv) averages the fixed-shelf π0.5 loss over 50 updates.
+
 ## Edge screening
 
 Thor T5000, 120 W, batch 1. A common proxy sequence supplied three RGB views, 14 state channels and one fixed prompt. Each configuration ran 10 warmup calls, 30 s of continuous warmup and three rounds of 50 measured calls. CUDA-synchronized wall time excludes input preprocessing, host transfers, model loading and initial compilation. The 200 ms screen concerns mean policy latency only. It does not establish the end-to-end latency of the Z1-H system with physics previews.
 
-The four shortlisted models used different training budgets. The fixed-height 20-trial pilot combined ten development and ten additional cases. The GR00T checkpoint was an early diagnostic. These historical measurements are reported from experiment notes and are outside the CSV export.
+The four shortlisted models used different training budgets. The fixed-height 20-trial pilot combined ten development and ten additional cases. The GR00T checkpoint was an early diagnostic. [thor_benchmark.csv](data/thor_benchmark.csv) lists all 14 configurations with latency, peak memory and board power, transcribed from the benchmark report.
 
 ## Rollout data
 
@@ -39,7 +61,7 @@ The four shortlisted models used different training budgets. The fixed-height 20
 | 2 kg | 27 → 35 | 29 → 35 | 14 | 0 |
 | 5 kg | 22 → 35 | 24 → 35 | 24 | 0 |
 
-The 5 kg native policy scored 11 stationary and 9 shifted passes. The original fixed-height pilot, correction-window counts, intermediate 10 kg tuning runs and video failure descriptions are historical notes, outside the exported score tables. Multiple seeds repeat scenes. Treat these as engineering benchmarks on known layouts.
+The 5 kg native policy scored 11 stationary and 9 shifted passes. The fixed-height pilot, correction-window counts and video failure descriptions are historical notes, outside the exported score tables. Multiple seeds repeat scenes. Treat these as engineering benchmarks on known layouts.
 
 | Payload | Policy checkpoint | Front end | Final execution |
 |---|---|---|---|
@@ -55,13 +77,15 @@ The [standalone simulation and training examples](IMPLEMENTATION.md) exercise ex
 
 ~~~bash
 python scripts/evaluate.py
+python scripts/stats.py
 python -m unittest discover -s scripts
-# Optional figure generation
-python -m pip install "Pillow>=10"
-python scripts/plot.py
+# Optional: rebuild the explorer data and the figures
+python scripts/build_explorer.py
+python -m pip install -r requirements-sim.txt matplotlib
+python scripts/figures.py
 ~~~
 
-Run from the repository root. The plot uses Segoe UI or DejaVu Sans. The evaluator recomputes strict success from recorded terminal fields, verifies the stored label and checks scene coverage. It does not recompute physics, protocol completion or contact legality from raw poses. The action example demonstrates shared-anchor decoding and overlap blending before robot-specific limits.
+Run from the repository root. Figures use Noto Sans CJK SC, Microsoft YaHei or PingFang SC. Set `FIG_FONT_DIR` to use other font files. The evaluator recomputes strict success from recorded terminal fields, verifies the stored label and checks scene coverage. It does not recompute physics, protocol completion or contact legality from raw poses. The action example demonstrates shared-anchor decoding and overlap blending before robot-specific limits.
 
 | Export field | Meaning |
 |---|---|
@@ -81,7 +105,7 @@ Run from the repository root. The plot uses Segoe UI or DejaVu Sans. The evaluat
 | [2 kg](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#2kg) | 3000024, slot 1, 401 mm | Lift stalls, joint limit at 29.44 s | 288 placement steps, 13.12 s stable |
 | [5 kg](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#5kg) | 3000005, slot 1, 685 mm | Neighbor contact at 16.54 s, peak tilt about 52° | 245 placement steps, 13.60 s stable |
 
-Each comparison stacks the baseline above the assisted run and ends at the shorter recording. The GIFs crop the head view, start at 7 s and 8 s respectively and run at 2×. The dark 5 kg preview uses the same gamma adjustment on both sides. The captions summarize the final outcomes. Assisted runs intervene before failure. The [four-view expert clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim) is a separate demonstration (3× preview). The [hardware clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot) shows the planned platform, not policy execution. Its blurred side borders were cropped and the audio removed. All four clips are playable locally via `docs/index.html`.
+Each comparison stacks the baseline above the assisted run and ends at the shorter recording. The GIFs crop the head view, start at 7 s and 8 s respectively and run at 2×. The dark 5 kg preview uses the same gamma adjustment on both sides. The captions summarize the final outcomes. Assisted runs intervene before failure. The [four-view expert clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#sim) is a separate demonstration (3× preview). The [hardware clip](https://reyuri.github.io/bimanual-bin-transfer/?lang=en#robot) shows the planned platform, not policy execution. Its blurred side borders were cropped and the audio removed. All four clips play locally in `docs/index.html`, and `docs/explorer.html` opens every scored trial.
 
 ## Limits and next experiment
 

@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from transfer import dagger, harness, route1
+from transfer import anchor, dagger, harness, route1
 from transfer.demo import straight_policy
 from transfer.scene import Scene, GOAL, ramp
 
@@ -91,3 +91,26 @@ class ReplayTests(unittest.TestCase):
         self.assertFalse(query())
         commands[0, 1] = .04
         self.assertFalse(dagger.continuous(prev, commands))
+
+
+class AnchorTests(unittest.TestCase):
+    def test_measured_anchor_sinks_with_load_and_replanning(self):
+        for mass in (2., 10.):
+            _, held = anchor.hold(mass, 16, "issued", seconds=1.)
+            self.assertLess(abs(held).max(), .5)
+        drop = {(m, e): anchor.hold(m, e, "measured", seconds=1.)[1][-1] for m in (2., 10.) for e in (5, 16)}
+        self.assertGreater(drop[10., 5], 2*drop[2., 5])
+        self.assertGreater(drop[10., 5], 2*drop[10., 16])
+        with self.assertRaises(ValueError):
+            anchor.hold(2., 5, "goal")
+
+
+class LabelTimingTests(unittest.TestCase):
+    def test_only_converging_windows_after_the_turn(self):
+        residual = np.r_[np.full(30, 20.), 20*np.exp(-np.arange(90)/25)]
+        ticks = dagger.label_ticks(residual, 30)
+        self.assertEqual(ticks[0], 33)
+        self.assertTrue(all(residual[t+40] <= .35*residual[t] for t in ticks))
+        self.assertEqual(dagger.label_ticks(np.linspace(20, 15, 120), 10), [])
+        with self.assertRaises(ValueError):
+            dagger.label_ticks([1., np.nan], 0)

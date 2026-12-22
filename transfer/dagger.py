@@ -23,6 +23,23 @@ def continuous(previous, actions, post=True):
             and excursion[:, 19].max() <= (.90 if post else .74))
 
 
+def label_ticks(residual, turn, margin=3, horizon=40, ratio=.35, stride=8):
+    """Start ticks whose correction label has a single meaning.
+
+    Before `turn` the same image can precede a left or a right correction, and
+    regression averages the two. After it, the residual must keep shrinking.
+    """
+    r = np.asarray(residual, float)
+    if r.ndim != 1 or not np.isfinite(r).all() or (r < 0).any() or turn < 0:
+        raise ValueError("Invalid residual")
+    ticks = []
+    for t in range(turn + margin, len(r) - horizon, stride):
+        window = r[t:t+horizon+1]
+        if window[0] > 0 and np.diff(window).max() <= 1e-9 and window[-1] <= ratio*window[0]:
+            ticks.append(t)
+    return ticks
+
+
 @dataclass
 class Window:
     family: str

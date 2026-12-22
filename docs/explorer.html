@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimanual Bin Transfer · 逐局数据</title>
+<link rel="stylesheet" href="page.css">
+<style>
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.row>span{color:var(--mute);font-size:14px;min-width:3.4em}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 22px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 16px;background:var(--card)}
+.tile span{display:block;font-size:13px;color:var(--mute)}.tile b{font-size:25px;font-weight:650;line-height:1.35}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.lane{margin-bottom:20px}.lane h2{font-size:14px;font-weight:600;margin:0 0 7px;display:flex;justify-content:space-between}
+.lane h2 em{font-style:normal;color:var(--mute);font-weight:400}
+.cells{display:flex;gap:5px;flex-wrap:wrap}.scene{display:grid;gap:4px}
+.cell{width:22px;height:22px;padding:0;border-radius:4px;border:2px solid transparent;background:var(--wash);color:var(--b);font:700 13px/16px system-ui;display:block}
+.cell.gain{background:var(--a)}.cell.fail{background:var(--bg);border-color:var(--b)}
+.cell:hover,.cell[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0 18px}
+.key span{display:flex;gap:7px;align-items:center}.key .cell{width:16px;height:16px;line-height:11px;font-size:11px;text-align:center}
+aside{border:1px solid var(--line);border-radius:8px;padding:16px 18px;position:sticky;top:16px;background:var(--card)}
+aside h2{font-size:16px;margin:0 0 2px}aside p{font-size:13px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto auto;margin:0;font-size:14px}dt{color:var(--mute)}dd{margin:0;text-align:right}dt,dd{padding:5px 0;border-top:1px solid var(--grid)}
+.time{margin:14px 0 4px}.time div{display:grid;grid-template-columns:5.6em 1fr 3.2em;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+.track{height:8px;background:var(--grid);border-radius:4px;position:relative}.track i{position:absolute;top:0;bottom:0;background:var(--a);border-radius:4px;min-width:3px}
+.time span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:26px}summary{cursor:pointer;color:var(--a)}.scroll{max-height:420px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:5px 12px;border-bottom:1px solid var(--grid);white-space:nowrap}th{position:sticky;top:0;background:var(--card)}th:first-child,td:first-child{text-align:left}
+@media(max-width:860px){.view{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}aside{position:static}}
+</style>
+<main>
+<div class="top"><b>Bimanual Bin Transfer</b><a id="nv"></a><a href="explorer.html" aria-current="page" id="ne"></a><a href="https://github.com/reyuri/bimanual-bin-transfer">GitHub</a><button id="lang"></button></div>
+<h1 id="heading"></h1><p id="note"></p>
+<div class="row" id="modes"></div><div class="row" id="loads"></div>
+<div class="tiles" id="tiles"></div>
+<div class="view"><div><div class="key" id="key"></div><div id="lanes"></div></div><aside id="card" aria-live="polite"></aside></div>
+<details><summary id="tl"></summary><div class="scroll"><table id="table"></table></div></details>
+</main>
+<script src="episodes.js"></script>
+<script>
+const D=window.EPISODES,q=new URLSearchParams(location.search),el=id=>document.getElementById(id);
+let en=q.get('lang')==='en',mode=['static','pair','swap'].includes(q.get('view'))?q.get('view'):'static',kg=+q.get('kg')||10,pick=null;
+const t=(zh,e)=>en?e:zh;
+const text={
+ static:()=>[t('最终系统，静态评测','Final system, static set'),t('每档负载 40 个场景，每个场景 3 个随机种子。每列是一个场景，每行是一个种子。点任意一格查看这一局的过程。','Forty scenes per payload, three seeds each. A column is a scene, a row is a seed. Select a cell to inspect the trial.')],
+ pair:()=>[t('配对评测，加入 FastHarness 前后','Paired trials, before and after FastHarness'),t('35 个场景各跑一次静止对照和一次途中横移。对照组为同一场景的 Route 1 + π0.5。','Each of 35 scenes runs once undisturbed and once with a lateral shift. The reference is Route 1 + π0.5 on the same scene.')],
+ swap:()=>[t('换一套策略，执行层不变','Another policy, same execution layer'),t('视觉动作头策略不使用 Route 1，场景与种子位保持一致，对比加入 FastHarness 前后的结果。','The visual-head policy runs without Route 1. Scenes and seed slots match before and after adding FastHarness.')]};
+const names=()=>t('双侧夹住,离开货架,落入大框,松爪,撤手','Grasp,Lift,Rest,Release,Retract').split(',');
+function rows(){
+ if(mode==='swap')return D.swap.filter(r=>r.kg===kg).map(r=>({...r,kind:'swap'}));
+ const r=D.final.filter(r=>r.kg===kg&&(mode==='static')===(r.set==='static'));
+ return r.map(x=>{const b=D.before['R1|'+kg+'|'+x.case];return{...x,kind:mode,was:mode==='pair'?b[0]:null,hit:b?b[1]:0,steps:b?b[2]:800}});
+}
+const cls=r=>!r.ok?'fail':r.was===0?'gain':'';
+const median=a=>{a=a.slice().sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+function label(r){return (mode==='pair'?r.case.replace('_none',t(' 静止',' still')).replace('_after',t(' 横移',' shifted')):t('场景 ','Scene ')+r.case.slice(-3)+t('，种子位 ',', seed slot ')+r.slot)}
+function button(txt,on,fn){const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=fn;return b}
+function group(id,name,items){const s=document.createElement('span');s.textContent=name;el(id).replaceChildren(s,...items)}
+function pairs(list){const d=document.createElement('dl');for(const[k,v]of list){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;d.append(a,b)}return d}
+function card(r){
+ const h=document.createElement('h2'),p=document.createElement('p');h.textContent=label(r);
+ p.textContent=`${r.kg} kg, ${r.h} mm`+t(' 货架',' shelf');const out=[h,p];
+ const list=[[t('严格判定','Strict result'),r.ok?t('通过','Pass'):t('未通过','Fail')]];
+ if(r.was!==null&&r.was!==undefined)list.push([t('加入 FastHarness 前','Before FastHarness'),r.was?t('通过','Pass'):r.hit?t('未通过，有非法接触','Fail, illegal contact'):t('未通过','Fail')]);
+ if(r.stable!==undefined)list.push([t('末态稳定','Terminal stability'),r.stable.toFixed(2)+' s'],[t('非法接触子步','Illegal substeps'),r.bad]);
+ if(r.touch)list.push([t('首个非法接触','First illegal contact'),r.touch]);
+ list.push([t('主动放置','Active placement'),(r.place/25).toFixed(1)+' s'],[t('预审拒绝','Gate rejects'),r.gate]);
+ if(r.re!==undefined)list.push([t('重新抓取','Regrasps'),r.re]);
+ out.push(pairs(list));
+ if(r.t){const box=document.createElement('div');box.className='time';let last=0;names().forEach((n,i)=>{const v=r.t[i],d=document.createElement('div'),a=document.createElement('span'),k=document.createElement('span'),c=document.createElement('span');a.textContent=n;k.className='track';c.textContent=v==null?'—':v.toFixed(1)+' s';if(v!=null){const bar=document.createElement('i');bar.style.left=last/32*100+'%';bar.style.width=(v-last)/32*100+'%';k.append(bar);last=v}d.append(a,k,c);box.append(d)});out.push(box)}
+ el('card').replaceChildren(...out);
+}
+function draw(){
+ if(kg===10&&mode!=='static')kg=5;
+ const R=rows(),T=text[mode]();
+ document.documentElement.lang=en?'en':'zh-CN';document.title='Bimanual Bin Transfer · '+t('逐局数据','Trial explorer');
+ el('lang').textContent=en?'中文':'English';el('nv').textContent=t('视频','Videos');el('nv').href='index.html'+(en?'?lang=en':'');el('ne').textContent=t('逐局数据','Trial explorer');
+ el('heading').textContent=T[0];el('note').textContent=T[1];el('tl').textContent=t('以表格查看','View as table');
+ group('modes',t('评测','Set'),[['static',t('静态 360 局','Static, 360')],['pair',t('配对 140 局','Paired, 140')],['swap',t('换策略 240 局','Policy swap, 240')]].map(([k,n])=>button(n,mode===k,()=>{mode=k;pick=null;draw()})));
+ group('loads',t('负载','Load'),[2,5,10].filter(k=>k<10||mode==='static').map(k=>button(k+' kg',kg===k,()=>{kg=k;pick=null;draw()})));
+ const ok=R.filter(r=>r.ok).length,gain=R.filter(r=>r.ok&&r.was===0).length,lost=R.filter(r=>!r.ok&&r.was===1).length;
+ const tiles=[[t('严格通过','Strict passes'),ok+'/'+R.length]];
+ if(mode==='static')tiles.push([t('三个种子全过的场景','Scenes passing all seeds'),(40-new Set(R.filter(r=>!r.ok).map(r=>r.case)).size)+'/40'],[t('末态稳定，中位数','Median stability'),median(R.map(r=>r.stable)).toFixed(1)+' s']);
+ else tiles.push([t('失败转成功','Fail to pass'),gain],[t('成功转失败','Pass to fail'),lost]);
+ tiles.push([t('主动放置占执行时间','Active placement share'),(100*R.reduce((a,r)=>a+r.place,0)/R.reduce((a,r)=>a+(r.n||800),0)).toFixed(1)+'%']);
+ el('tiles').replaceChildren(...tiles.map(([a,b])=>{const d=document.createElement('div'),s=document.createElement('span'),v=document.createElement('b');d.className='tile';s.textContent=a;v.textContent=b;d.append(s,v);return d}));
+ const keys=[['',mode==='static'?t('通过','Pass'):t('前后都通过','Pass both times')]];if(mode!=='static')keys.push(['gain',t('失败转成功','Fail to pass')]);if(R.some(r=>!r.ok))keys.push(['fail',t('未通过','Fail')]);
+ el('key').replaceChildren(...keys.map(([c,n])=>{const s=document.createElement('span'),i=document.createElement('i');i.className='cell '+c;i.style.fontStyle='normal';i.textContent=c==='fail'?'×':'';s.append(i,n);return s}));
+ const lanes=[];
+ for(const h of [...new Set(R.map(r=>r.h>620?680:r.h>470?540:400))].sort((a,b)=>a-b)){
+  const G=R.filter(r=>(r.h>620?680:r.h>470?540:400)===h),L=document.createElement('section'),H=document.createElement('h2'),m=document.createElement('em'),C=document.createElement('div');
+  L.className='lane';H.textContent=h+t(' mm 货架',' mm shelf');m.textContent=G.filter(r=>r.ok).length+'/'+G.length;H.append(m);C.className='cells';
+  const id=r=>mode==='pair'?r.case.replace(/_(none|after)$/,''):r.case;
+  for(const k of [...new Set(G.map(id))].sort()){const S=document.createElement('div');S.className='scene';
+   for(const r of G.filter(r=>id(r)===k).sort((a,b)=>mode==='pair'?(a.set<b.set?1:-1):a.slot-b.slot)){const b=document.createElement('button');b.className='cell '+cls(r);b.textContent=r.ok?'':'×';b.title=label(r);b.setAttribute('aria-label',label(r)+(r.ok?t('，通过',', pass'):t('，未通过',', fail')));const s=()=>{pick=r;document.querySelectorAll('#lanes .cell').forEach(x=>x.setAttribute('aria-pressed',x===b));card(r)};b.onclick=s;b.onmouseenter=()=>card(r);b.onfocus=()=>card(r);b.onmouseleave=()=>pick&&card(pick);S.append(b);if(!pick&&(!r.ok||r.was===0))pick=r,b.setAttribute('aria-pressed',true)}
+   C.append(S)}
+  L.append(H,C);lanes.push(L)}
+ el('lanes').replaceChildren(...lanes);if(!pick)pick=R[0];card(pick);
+ const head=[t('局','Trial'),t('货架 mm','Shelf mm'),...(mode==='static'?[]:[t('之前','Before')]),t('结果','Result'),t('放置 s','Placement s'),t('预审拒绝','Gate rejects')];
+ const tr=(tag,c)=>{const x=document.createElement('tr');c.forEach(v=>{const y=document.createElement(tag);y.textContent=v;x.append(y)});return x};
+ const P=v=>v?t('通过','Pass'):t('未通过','Fail');
+ el('table').replaceChildren(tr('th',head),...R.map(r=>tr('td',[label(r),r.h,...(mode==='static'?[]:[P(r.was)]),P(r.ok),(r.place/25).toFixed(1),r.gate])));
+}
+el('lang').onclick=()=>{en=!en;draw()};draw();
+</script>
+</html>
