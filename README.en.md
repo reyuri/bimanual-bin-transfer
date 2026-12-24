@@ -38,7 +38,7 @@ A **vision-language-action (VLA) training and closed-loop execution system** for
 | Component | Specification |
 |---|---|
 | Platform | ZDL Z1-H wheeled humanoid · 20 DoF: two 7-axis arms, 4 waist axes, 2 grippers |
-| Observation and control | Head and two wrist RGB cameras, 640 × 480 · 25 Hz commands · 2 ms physics step |
+| Observation and control | Head and two wrist RGB cameras, 640 × 480 · 25 Hz commands · 1 ms physics step |
 | Geometry | 400 × 300 × 148 mm bin into a 650 × 450 × 300 mm container |
 | Conditions | Three shelf heights with varying poses, lighting, loads and lateral perturbations |
 
