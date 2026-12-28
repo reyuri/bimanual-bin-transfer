@@ -91,7 +91,7 @@ A position servo under load rests below its command, and that offset is what hol
 
 ### DAgger corrections and label timing
 
-The teacher replans from a snapshot before the failure. After a full replay passes, a 40-step window is cut every eight ticks. An early version added corrections before the bin's turning decision, so one image could carry both a left and a right label, and regression drifted toward their average. The revised rule samples from three ticks after the turn and requires the residual to fall below 35% of its initial value within 40 steps. [Implementation](transfer/dagger.py)
+The teacher replans from a snapshot before the failure. After a full replay passes, 40-step windows are cut only from the corrected segment after takeover. The full system used seven or eight fixed offsets within 52 ticks of takeover, denser near the start. The reduced public code cuts one every eight ticks. An early version added corrections before the bin's turning decision, so one image could carry both a left and a right label, and regression drifted toward their average. The revised rule samples from three ticks after the turn and requires the residual to fall below 35% of its initial value within 40 steps. [Implementation](transfer/dagger.py)
 
 ## 04　Route 1: visual IK and policy handoff
 
