@@ -1879,8 +1879,8 @@ z
     </g>
    </g>
    <g id="text_5">
-    <!-- 800 Hz 回放验收 -->
-    <g style="fill: #59636e" transform="translate(76.48275 116.481) scale(0.096 -0.096)">
+    <!-- 800 拍回放验收 -->
+    <g style="fill: #59636e" transform="translate(78.5325 116.481) scale(0.096 -0.096)">
      <defs>
       <path id="NotoSansSCStatic-Regular-38" d="M 1792 -83 
 Q 1357 -83 1017 77 
@@ -1936,32 +1936,66 @@ Q 1069 576 1296 464
 Q 1523 352 1798 352 
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-48" d="M 646 0 
-L 646 4691 
-L 1235 4691 
-L 1235 2726 
-L 3424 2726 
-L 3424 4691 
-L 4019 4691 
-L 4019 0 
-L 3424 0 
-L 3424 2214 
-L 1235 2214 
-L 1235 0 
-L 646 0 
+      <path id="NotoSansSCStatic-Regular-62cd" d="M 205 1990 
+Q 486 2054 838 2150 
+Q 1190 2246 1580 2358 
+Q 1971 2470 2368 2579 
+L 2426 2125 
+Q 1882 1958 1331 1792 
+Q 781 1626 333 1498 
+L 205 1990 
 z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-7a" d="M 224 0 
-L 224 314 
-L 2054 3002 
-L 422 3002 
-L 422 3475 
-L 2797 3475 
-L 2797 3162 
-L 960 474 
-L 2854 474 
-L 2854 0 
-L 224 0 
+M 301 4083 
+L 2368 4083 
+L 2368 3616 
+L 301 3616 
+L 301 4083 
+z
+M 1139 5376 
+L 1626 5376 
+L 1626 64 
+Q 1626 -141 1574 -249 
+Q 1523 -358 1389 -416 
+Q 1261 -474 1056 -493 
+Q 851 -512 518 -506 
+Q 512 -416 467 -285 
+Q 422 -154 378 -51 
+Q 595 -58 774 -58 
+Q 954 -58 1018 -58 
+Q 1082 -51 1110 -28 
+Q 1139 -6 1139 70 
+L 1139 5376 
+z
+M 2701 4224 
+L 5824 4224 
+L 5824 -454 
+L 5331 -454 
+L 5331 3770 
+L 3181 3770 
+L 3181 -493 
+L 2701 -493 
+L 2701 4224 
+z
+M 2995 2285 
+L 5530 2285 
+L 5530 1830 
+L 2995 1830 
+L 2995 2285 
+z
+M 2995 314 
+L 5530 314 
+L 5530 -147 
+L 2995 -147 
+L 2995 314 
+z
+M 4058 5370 
+L 4614 5293 
+Q 4512 4947 4390 4579 
+Q 4269 4211 4154 3955 
+L 3718 4038 
+Q 3789 4218 3853 4454 
+Q 3917 4691 3971 4931 
+Q 4026 5171 4058 5370 
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-56de" d="M 2394 3200 
@@ -2305,13 +2339,11 @@ z
      <use xlink:href="#NotoSansSCStatic-Regular-30" x="55.499985"/>
      <use xlink:href="#NotoSansSCStatic-Regular-30" x="110.999969"/>
      <use xlink:href="#NotoSansSCStatic-Regular-20" x="166.499954"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-48" x="188.899948"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-7a" x="261.699936"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-20" x="309.199921"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-56de" x="331.599915"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-653e" x="431.599899"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-9a8c" x="531.599884"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-6536" x="631.599869"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-62cd" x="188.899948"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-56de" x="288.899933"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-653e" x="388.899918"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-9a8c" x="488.899902"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-6536" x="588.899887"/>
     </g>
    </g>
    <g id="text_6">
@@ -6279,6 +6311,21 @@ z
     <!-- H40 动作块 -->
     <g style="fill: #59636e" transform="translate(728.10225 99.561) scale(0.096 -0.096)">
      <defs>
+      <path id="NotoSansSCStatic-Regular-48" d="M 646 0 
+L 646 4691 
+L 1235 4691 
+L 1235 2726 
+L 3424 2726 
+L 3424 4691 
+L 4019 4691 
+L 4019 0 
+L 3424 0 
+L 3424 2214 
+L 1235 2214 
+L 1235 0 
+L 646 0 
+z
+" transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-34" d="M 2176 0 
 L 2176 3200 
 Q 2176 3373 2189 3622 
@@ -6530,68 +6577,6 @@ L 6144 2758
 L 6144 2234 
 L 282 2234 
 L 282 2758 
-z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-62cd" d="M 205 1990 
-Q 486 2054 838 2150 
-Q 1190 2246 1580 2358 
-Q 1971 2470 2368 2579 
-L 2426 2125 
-Q 1882 1958 1331 1792 
-Q 781 1626 333 1498 
-L 205 1990 
-z
-M 301 4083 
-L 2368 4083 
-L 2368 3616 
-L 301 3616 
-L 301 4083 
-z
-M 1139 5376 
-L 1626 5376 
-L 1626 64 
-Q 1626 -141 1574 -249 
-Q 1523 -358 1389 -416 
-Q 1261 -474 1056 -493 
-Q 851 -512 518 -506 
-Q 512 -416 467 -285 
-Q 422 -154 378 -51 
-Q 595 -58 774 -58 
-Q 954 -58 1018 -58 
-Q 1082 -51 1110 -28 
-Q 1139 -6 1139 70 
-L 1139 5376 
-z
-M 2701 4224 
-L 5824 4224 
-L 5824 -454 
-L 5331 -454 
-L 5331 3770 
-L 3181 3770 
-L 3181 -493 
-L 2701 -493 
-L 2701 4224 
-z
-M 2995 2285 
-L 5530 2285 
-L 5530 1830 
-L 2995 1830 
-L 2995 2285 
-z
-M 2995 314 
-L 5530 314 
-L 5530 -147 
-L 2995 -147 
-L 2995 314 
-z
-M 4058 5370 
-L 4614 5293 
-Q 4512 4947 4390 4579 
-Q 4269 4211 4154 3955 
-L 3718 4038 
-Q 3789 4218 3853 4454 
-Q 3917 4691 3971 4931 
-Q 4026 5171 4058 5370 
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-4e0b" d="M 352 4902 

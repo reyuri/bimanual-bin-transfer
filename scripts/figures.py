@@ -22,7 +22,7 @@ def system(fig, c, t):
     ax.text(.3, 2.62, t("执行闭环 · 25 Hz", "EXECUTION LOOP · 25 Hz"), fontsize=10.5, color=c["a"], fontweight="bold", va="center")
     w, h, y1, y2 = 2.5, 1.25, 3.6, 1.0
     xs = [.3, 3.27, 6.23, 9.2]
-    top = [(t("MuJoCo 物理仿真", "MuJoCo physics"), [t("20 DoF 本体 · 三档货架", "20-DoF robot · 3 shelves"), t("800 Hz 回放验收", "800 Hz replay checks")]),
+    top = [(t("MuJoCo 物理仿真", "MuJoCo physics"), [t("20 DoF 本体 · 三档货架", "20-DoF robot · 3 shelves"), t("800 拍回放验收", "800-tick replay checks")]),
            (t("专家与纠错轨迹", "Expert + corrections"), [t("失败前快照重新规划", "Replan before the failure"), t("回放合格才入库", "Admit only after replay")]),
            (t("π0.5 流匹配微调", "π0.5 flow matching"), [t("冻结视觉语言主干", "Frozen VLM backbone"), t("更新 18 层动作专家", "18-layer action expert")]),
            (t("冻结策略权重", "Frozen checkpoint"), [t("H40 动作块", "40-step action chunk"), t("相对上一拍下发指令", "Relative to last command")])]

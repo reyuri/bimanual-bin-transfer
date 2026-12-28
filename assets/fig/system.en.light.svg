@@ -1344,8 +1344,8 @@ z
     </g>
    </g>
    <g id="text_5">
-    <!-- 800 Hz replay checks -->
-    <g style="fill: #59636e" transform="translate(65.178 116.457) scale(0.096 -0.096)">
+    <!-- 800-tick replay checks -->
+    <g style="fill: #59636e" transform="translate(62.1345 116.457) scale(0.096 -0.096)">
      <defs>
       <path id="NotoSansSCStatic-Regular-38" d="M 1792 -83 
 Q 1357 -83 1017 77 
@@ -1401,32 +1401,62 @@ Q 1069 576 1296 464
 Q 1523 352 1798 352 
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-48" d="M 646 0 
-L 646 4691 
-L 1235 4691 
-L 1235 2726 
-L 3424 2726 
-L 3424 4691 
-L 4019 4691 
-L 4019 0 
-L 3424 0 
-L 3424 2214 
-L 1235 2214 
-L 1235 0 
-L 646 0 
+      <path id="NotoSansSCStatic-Regular-69" d="M 589 0 
+L 589 3475 
+L 1178 3475 
+L 1178 0 
+L 589 0 
+z
+M 883 4192 
+Q 710 4192 604 4297 
+Q 499 4403 499 4582 
+Q 499 4755 604 4857 
+Q 710 4960 883 4960 
+Q 1056 4960 1165 4857 
+Q 1274 4755 1274 4582 
+Q 1274 4403 1165 4297 
+Q 1056 4192 883 4192 
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-7a" d="M 224 0 
-L 224 314 
-L 2054 3002 
-L 422 3002 
-L 422 3475 
-L 2797 3475 
-L 2797 3162 
-L 960 474 
-L 2854 474 
-L 2854 0 
-L 224 0 
+      <path id="NotoSansSCStatic-Regular-63" d="M 1958 -83 
+Q 1498 -83 1130 131 
+Q 762 346 547 752 
+Q 333 1158 333 1734 
+Q 333 2317 563 2723 
+Q 794 3130 1178 3347 
+Q 1562 3565 2003 3565 
+Q 2342 3565 2588 3443 
+Q 2835 3322 3014 3155 
+L 2720 2771 
+Q 2573 2906 2403 2989 
+Q 2234 3072 2029 3072 
+Q 1715 3072 1465 2905 
+Q 1216 2739 1075 2438 
+Q 934 2138 934 1734 
+Q 934 1338 1072 1037 
+Q 1210 736 1450 569 
+Q 1690 403 2010 403 
+Q 2253 403 2457 502 
+Q 2662 602 2829 749 
+L 3085 352 
+Q 2848 147 2560 32 
+Q 2272 -83 1958 -83 
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansSCStatic-Regular-6b" d="M 589 0 
+L 589 5094 
+L 1165 5094 
+L 1165 1645 
+L 1190 1645 
+L 2662 3475 
+L 3315 3475 
+L 2157 2074 
+L 3469 0 
+L 2835 0 
+L 1818 1677 
+L 1165 915 
+L 1165 0 
+L 589 0 
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-70" d="M 589 -1466 
@@ -1523,68 +1553,29 @@ Q 1478 -1178 1235 -1338
 Q 992 -1498 646 -1498 
 z
 " transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-63" d="M 1958 -83 
-Q 1498 -83 1130 131 
-Q 762 346 547 752 
-Q 333 1158 333 1734 
-Q 333 2317 563 2723 
-Q 794 3130 1178 3347 
-Q 1562 3565 2003 3565 
-Q 2342 3565 2588 3443 
-Q 2835 3322 3014 3155 
-L 2720 2771 
-Q 2573 2906 2403 2989 
-Q 2234 3072 2029 3072 
-Q 1715 3072 1465 2905 
-Q 1216 2739 1075 2438 
-Q 934 2138 934 1734 
-Q 934 1338 1072 1037 
-Q 1210 736 1450 569 
-Q 1690 403 2010 403 
-Q 2253 403 2457 502 
-Q 2662 602 2829 749 
-L 3085 352 
-Q 2848 147 2560 32 
-Q 2272 -83 1958 -83 
-z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-6b" d="M 589 0 
-L 589 5094 
-L 1165 5094 
-L 1165 1645 
-L 1190 1645 
-L 2662 3475 
-L 3315 3475 
-L 2157 2074 
-L 3469 0 
-L 2835 0 
-L 1818 1677 
-L 1165 915 
-L 1165 0 
-L 589 0 
-z
-" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#NotoSansSCStatic-Regular-38"/>
      <use xlink:href="#NotoSansSCStatic-Regular-30" x="55.499985"/>
      <use xlink:href="#NotoSansSCStatic-Regular-30" x="110.999969"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-20" x="166.499954"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-48" x="188.899948"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-7a" x="261.699936"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-20" x="309.199921"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-72" x="331.599915"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-65" x="370.399902"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-70" x="425.799896"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-6c" x="487.799881"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-61" x="516.199875"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-79" x="572.499863"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-20" x="624.599854"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-63" x="646.999847"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-68" x="697.999832"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-65" x="758.699829"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-63" x="814.099823"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-6b" x="865.099808"/>
-     <use xlink:href="#NotoSansSCStatic-Regular-73" x="920.299805"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-2d" x="166.499954"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-74" x="201.199951"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-69" x="238.899948"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-63" x="266.399933"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-6b" x="317.399918"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-20" x="372.599915"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-72" x="394.999908"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-65" x="433.799896"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-70" x="489.19989"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-6c" x="551.199875"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-61" x="579.599869"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-79" x="635.899857"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-20" x="687.999847"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-63" x="710.399841"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-68" x="761.399826"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-65" x="822.099823"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-63" x="877.499817"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-6b" x="928.499802"/>
+     <use xlink:href="#NotoSansSCStatic-Regular-73" x="983.699799"/>
     </g>
    </g>
    <g id="text_6">
@@ -1821,23 +1812,6 @@ L 710 3475
 L 2003 3475 
 L 2003 3002 
 L 211 3002 
-z
-" transform="scale(0.015625)"/>
-      <path id="NotoSansSCStatic-Regular-69" d="M 589 0 
-L 589 3475 
-L 1178 3475 
-L 1178 0 
-L 589 0 
-z
-M 883 4192 
-Q 710 4192 604 4297 
-Q 499 4403 499 4582 
-Q 499 4755 604 4857 
-Q 710 4960 883 4960 
-Q 1056 4960 1165 4857 
-Q 1274 4755 1274 4582 
-Q 1274 4403 1165 4297 
-Q 1056 4192 883 4192 
 z
 " transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-75" d="M 1606 -83 
@@ -2309,6 +2283,19 @@ z
     <!-- Frozen VLM backbone -->
     <g style="fill: #59636e" transform="translate(489.6285 99.561) scale(0.096 -0.096)">
      <defs>
+      <path id="NotoSansSCStatic-Regular-7a" d="M 224 0 
+L 224 314 
+L 2054 3002 
+L 422 3002 
+L 422 3475 
+L 2797 3475 
+L 2797 3162 
+L 960 474 
+L 2854 474 
+L 2854 0 
+L 224 0 
+z
+" transform="scale(0.015625)"/>
       <path id="NotoSansSCStatic-Regular-56" d="M 1504 0 
 L 6 4691 
 L 627 4691 
@@ -3201,6 +3188,23 @@ z
    <g id="text_25">
     <!-- Head and wrist cameras -->
     <g style="fill: #59636e" transform="translate(698.58225 286.761) scale(0.096 -0.096)">
+     <defs>
+      <path id="NotoSansSCStatic-Regular-48" d="M 646 0 
+L 646 4691 
+L 1235 4691 
+L 1235 2726 
+L 3424 2726 
+L 3424 4691 
+L 4019 4691 
+L 4019 0 
+L 3424 0 
+L 3424 2214 
+L 1235 2214 
+L 1235 0 
+L 646 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
      <use xlink:href="#NotoSansSCStatic-Regular-48"/>
      <use xlink:href="#NotoSansSCStatic-Regular-65" x="72.799988"/>
      <use xlink:href="#NotoSansSCStatic-Regular-61" x="128.199982"/>
